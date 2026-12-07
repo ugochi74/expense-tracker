@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monthly Budgets</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f14;--surface:#131920;--surface2:#1b222b;--border:#232b35;--text:#f2f5f7;--muted:#8993a3;--gold:#f5b942;--green:#22c55e;--red:#fb7859}
+*{box-sizing:border-box}body{margin:0;padding:32px;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}main{max-width:900px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}a{color:var(--gold);text-decoration:none}.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin:20px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}input,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;color:var(--text);font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}button{background:var(--gold);border:0;border-radius:8px;padding:12px 16px;font-weight:700;cursor:pointer;margin-top:18px}
+.budget{padding:16px 0;border-bottom:1px solid var(--border)}.budget:last-child{border:0}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}
+.track{height:9px;background:var(--surface2);border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;background:var(--green);border-radius:20px}.over{background:var(--red)}.flash{padding:12px;border-radius:8px;background:var(--surface2);margin:12px 0}
+</style></head><body><main>
+<div class="top"><div><h1>Monthly Budgets</h1><p class="muted">Set spending limits and monitor how much you have used.</p></div><a href="/">← Back to dashboard</a></div>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endwith %}
+<section class="card"><h2>Create or update a budget</h2><form method="POST"><div class="grid"><div><label>Month</label><input type="month" name="month" value="{{ month }}" required></div><div><label>Category</label><select name="category_id"><option value="">Overall budget</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></div><div><label>Budget amount (₦)</label><input type="number" name="amount" min="0.01" step="0.01" placeholder="e.g. 50000" required></div></div><button type="submit">Save budget</button></form></section>
+<section class="card"><h2>Budget progress — {{ month }}</h2>{% for budget in budgets %}<div class="budget"><div class="meta"><strong>{{ budget.name }}</strong><strong>₦{{ "{:,.2f}".format(budget.spent) }} / ₦{{ "{:,.2f}".format(budget.amount) }}</strong></div><div class="track"><div class="fill {{ 'over' if budget.spent > budget.amount else '' }}" style="width:{{ budget.percent }}%"></div></div><div class="meta muted"><span>{{ budget.percent }}% used</span><span>{% if budget.remaining >= 0 %}₦{{ "{:,.2f}".format(budget.remaining) }} remaining{% else %}₦{{ "{:,.2f}".format(-budget.remaining) }} over budget{% endif %}</span></div></div>{% else %}<p class="muted">No budgets set for this month yet.</p>{% endfor %}</section>
+</main></body></html>

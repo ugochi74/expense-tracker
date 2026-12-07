@@ -718,6 +718,11 @@
                 <span class="nav-dot" style="margin-left:auto;"></span>
             </button>
 
+            <p class="nav-section-label" style="margin-top:1.25rem;">Finance Tools</p>
+            <a class="nav-item" href="/categories" style="text-decoration:none;">Expense Categories</a>
+            <a class="nav-item" href="/budgets" style="text-decoration:none;">Monthly Budgets</a>
+            <a class="nav-item" href="/reports" style="text-decoration:none;">Charts & Reports</a>
+
             <div class="sidebar-footer">
                 <div class="user-row">
                     <span>Signed in as</span>
@@ -909,6 +914,15 @@
                         <div class="form-group">
                             <label>Cost (₦)</label>
                             <input type="number" name="cost" step="0.01" min="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category_id" style="width:100%;padding:0.65rem 0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font:inherit;">
+                                <option value="">Uncategorized</option>
+                                {% for category in categories %}
+                                <option value="{{ category['id'] }}">{{ category['name'] }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>Date</label>

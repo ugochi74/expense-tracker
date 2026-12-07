@@ -177,9 +177,12 @@ def home():
     try:
         client = data_client()
         income = client.table("income").select("id,source,amount,date").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
-        expenses = client.table("expenses").select("id,item,cost,date").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
+        expenses = client.table("expenses").select("id,item,cost,date,category_id").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
         plans = client.table("plans").select("id,goal,target_amount,target_date,is_completed").eq("user_id", user()["id"]).order("target_date").execute().data
         categories_rows = client.table("expense_categories").select("id,name,color").eq("user_id", user()["id"]).order("name").execute().data
+        category_names = {str(row["id"]): row["name"] for row in categories_rows}
+        for expense in expenses:
+            expense["category_name"] = category_names.get(str(expense.get("category_id")), "Uncategorized")
     except RuntimeError as exc:
         flash(str(exc), "error")
         return redirect(url_for("login"))

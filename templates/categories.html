@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Expense Categories</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f14;--surface:#131920;--surface2:#1b222b;--border:#232b35;--text:#f2f5f7;--muted:#8993a3;--gold:#f5b942;--red:#fb7859}
+*{box-sizing:border-box}body{margin:0;padding:32px;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+a{color:var(--gold);text-decoration:none}.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin:20px 0}
+input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;color:var(--text);font:inherit}
+button{background:var(--gold);border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+form.add{display:flex;gap:12px;flex-wrap:wrap}form.add input[type=text]{flex:1;min-width:190px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}.row:last-child{border:0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px}.delete{background:transparent;color:var(--red);border:1px solid var(--border);padding:7px 10px}
+.flash{padding:12px;border-radius:8px;background:var(--surface2);margin:12px 0}.error{color:var(--red)}.success{color:#22c55e}
+</style></head><body><main>
+<div class="top"><div><h1>Expense Categories</h1><p style="color:var(--muted)">Organize spending into categories you can track in reports.</p></div><a href="/">← Back to dashboard</a></div>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+<section class="card"><h2>Create a category</h2><form class="add" method="POST"><input type="text" name="name" maxlength="40" placeholder="e.g. Food, Transport, Data" required><input type="color" name="color" value="#64748b" aria-label="Category color"><button type="submit">Add category</button></form></section>
+<section class="card"><h2>Your categories</h2>{% for category in categories %}<div class="row"><span><i class="dot" style="background:{{ category.color }}"></i>{{ category.name }}</span><form method="POST" action="/categories/{{ category.id }}/delete" onsubmit="return confirm('Remove this category?')"><button class="delete" type="submit">Remove</button></form></div>{% else %}<p style="color:var(--muted)">No categories yet. Create your first category above.</p>{% endfor %}</section>
+</main></body></html>

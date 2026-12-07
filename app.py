@@ -544,6 +544,7 @@ def export_report(file_format):
     output = io.BytesIO()
     if file_format == "xlsx":
         from openpyxl import Workbook
+        from openpyxl.styles import Font
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Finance Report"
@@ -556,7 +557,7 @@ def export_report(file_format):
         sheet.append(["", "", "", "Total expenses", float(total_expenses)])
         sheet.append(["", "", "", "Net balance", float(total_income-total_expenses)])
         for cell in sheet[1]:
-            cell.font = __import__("openpyxl").styles.Font(bold=True)
+            cell.font = Font(bold=True)
         sheet.column_dimensions["A"].width = 14
         sheet.column_dimensions["B"].width = 14
         sheet.column_dimensions["C"].width = 32
@@ -579,7 +580,7 @@ def export_report(file_format):
             rows.append(["Expense", str(row["date"]), row["item"], row["category_name"], f'{Decimal(str(row["cost"])):,.2f}'])
         rows.extend([["", "", "", "Total income", f"{total_income:,.2f}"], ["", "", "", "Total expenses", f"{total_expenses:,.2f}"], ["", "", "", "Net balance", f"{total_income-total_expenses:,.2f}"]])
         story = [Paragraph("Finance Tracker Report", styles["Title"]), Paragraph(f"Period: {start_text} to {end_text}", styles["Normal"]), Spacer(1, 14)]
-        table = Table(rows, repeatRows=1, colWidths=[55, 65, 170, 90, 75])
+        table = Table(rows, repeatRows=1, colWidths=[48, 60, 150, 90, 75])
         table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#243244")),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),

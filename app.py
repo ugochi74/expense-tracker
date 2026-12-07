@@ -474,7 +474,10 @@ def budgets():
         spent_by_category[row.get("category_id")] += Decimal(str(row["cost"]))
     budget_view = []
     for row in budget_rows:
-        spent = spent_by_category[row.get("category_id")]
+        if row.get("category_id") is None:
+            spent = sum(spent_by_category.values(), Decimal("0"))
+        else:
+            spent = spent_by_category[row["category_id"]]
         limit = Decimal(str(row["amount"]))
         budget_view.append({
             "id": row["id"],

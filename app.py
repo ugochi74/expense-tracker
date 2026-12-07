@@ -395,7 +395,11 @@ def report_data(client, start_date, end_date):
 @app.route("/categories", methods=["GET", "POST"])
 @required
 def categories():
-    client = data_client()
+    try:
+        client = data_client()
+    except RuntimeError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("login"))
     uid = user()["id"]
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -431,7 +435,11 @@ def delete_category(category_id):
 @app.route("/budgets", methods=["GET", "POST"])
 @required
 def budgets():
-    client = data_client()
+    try:
+        client = data_client()
+    except RuntimeError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("login"))
     uid = user()["id"]
     if request.method == "POST":
         month_text = request.form.get("month", "")
@@ -493,7 +501,11 @@ def budgets():
 @app.route("/reports")
 @required
 def reports():
-    client = data_client()
+    try:
+        client = data_client()
+    except RuntimeError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("login"))
     today = date.today()
     start_text = request.args.get("start") or today.replace(day=1).isoformat()
     end_text = request.args.get("end") or today.isoformat()

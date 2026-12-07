@@ -179,19 +179,20 @@ def home():
         income = client.table("income").select("id,source,amount,date").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
         expenses = client.table("expenses").select("id,item,cost,date").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
         plans = client.table("plans").select("id,goal,target_amount,target_date,is_completed").eq("user_id", user()["id"]).order("target_date").execute().data
+        categories_rows = client.table("expense_categories").select("id,name,color").eq("user_id", user()["id"]).order("name").execute().data
     except RuntimeError as exc:
         flash(str(exc), "error")
         return redirect(url_for("login"))
     except Exception:
         app.logger.exception("Unable to load dashboard data")
         flash("Your data is temporarily unavailable. Please try again shortly.", "error")
-        income, expenses, plans = [], [], []
+        income, expenses, plans, categories_rows = [], [], [], []
     # PostgREST may decode numeric columns as strings or floats; normalize before arithmetic.
     total_income = sum((Decimal(str(r["amount"])) for r in income), Decimal("0"))
     total_expenses = sum((Decimal(str(r["cost"])) for r in expenses), Decimal("0"))
     net_profit = total_income - total_expenses
     upcoming_plans, plans_total = summarize_plans(plans, net_profit)
-    return render_template("dashboard.html", username=user()["username"], income_rows=income, expense_rows=expenses, plan_rows=plans, net_profit=net_profit, upcoming_plans=upcoming_plans, plans_total=plans_total)
+    return render_template("dashboard.html", username=user()["username"], income_rows=income, expense_rows=expenses, plan_rows=plans, categories=categories_rows, net_profit=net_profit, upcoming_plans=upcoming_plans, plans_total=plans_total)
 
 
 def summarize_plans(plans, net_balance, limit=4):
@@ -260,7 +261,15 @@ def add_income():
 @required
 def add_expense():
     try:
-        data_client().table("expenses").insert({"user_id": user()["id"], "item": request.form.get("item", "").strip(), "cost": str(amount(request.form.get("cost"))), "date": request.form.get("date")}).execute()
+        client = data_client()
+        category_text = request.form.get("category_id", "").strip()
+        category_id = int(category_text) if category_text else None
+        if category_id is not None:
+            owned = client.table("expense_categories").select("id").eq("id", category_id).eq("user_id", user()["id"]).execute().data
+            if not owned:
+                raise ValueError("Invalid category.")
+        payload = {"user_id": user()["id"], "item": request.form.get("item", "").strip(), "cost": str(amount(request.form.get("cost"))), "date": request.form.get("date"), "category_id": category_id}
+        client.table("expenses").insert(payload).execute()
         flash("Expense added successfully!", "success")
     except RuntimeError as exc:
         flash(str(exc), "error")

@@ -576,6 +576,50 @@
 
         .btn-edit:hover { border-color: var(--gold); }
 
+        .btn-complete {
+            background: var(--income-soft);
+            color: var(--income);
+            border: 1px solid rgba(34, 197, 94, 0.28);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-complete:hover { border-color: var(--income); }
+
+        .btn-reopen {
+            background: var(--surface-2);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .goal-status {
+            display: inline-block;
+            padding: 0.25rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: var(--surface-2);
+            color: var(--text-muted);
+        }
+
+        .goal-status.accomplished {
+            background: var(--income-soft);
+            color: var(--income);
+        }
+
+        .goal-completed td { opacity: 0.72; }
+        .goal-completed td:nth-child(2) { text-decoration: line-through; }
+
         .edit-row td { background: var(--surface-2); }
 
         .inline-edit-form {
@@ -942,23 +986,37 @@
                 </form>
 
                 <div class="table-container">
-                    <h2><span class="dot plan"></span>Planned Goals</h2>
+                    <h2><span class="dot plan"></span>All Goals</h2>
                     <table>
                         <thead>
                             <tr>
                                 <th>Target Date</th>
                                 <th>Goal</th>
                                 <th>Target Amount</th>
-                                <th></th>
+                                <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for row in plan_rows %}
-                            <tr id="row-plans-{{ row['id'] }}">
+                            <tr id="row-plans-{{ row['id'] }}" class="{{ 'goal-completed' if row.get('is_completed') else '' }}">
                                 <td>{{ row['target_date'] }}</td>
                                 <td>{{ row['goal'] }}</td>
                                 <td class="amt-plan">₦{{ "{:,.2f}".format(row['target_amount']) }}</td>
+                                <td>
+                                    {% if row.get('is_completed') %}
+                                    <span class="goal-status accomplished">✓ Accomplished</span>
+                                    {% else %}
+                                    <span class="goal-status">In progress</span>
+                                    {% endif %}
+                                </td>
                                 <td class="row-actions">
+                                    <form action="/toggle_plan/{{ row['id'] }}" method="POST" style="display:inline;">
+                                        <input type="hidden" name="completed" value="{{ 'false' if row.get('is_completed') else 'true' }}">
+                                        <button type="submit" class="{{ 'btn-reopen' if row.get('is_completed') else 'btn-complete' }}">
+                                            {{ 'Move to In Progress' if row.get('is_completed') else 'Mark as Accomplished' }}
+                                        </button>
+                                    </form>
                                     <button type="button" class="btn-edit" onclick="toggleEdit('plans', {{ row['id'] }})">Edit</button>
                                     <form action="/delete/plans/{{ row['id'] }}" method="POST" style="display:inline;">
                                         <button type="submit" class="btn-delete" onclick="return confirm('Delete this plan?')">Remove</button>
@@ -966,7 +1024,7 @@
                                 </td>
                             </tr>
                             <tr id="edit-plans-{{ row['id'] }}" class="edit-row" style="display:none;">
-                                <td colspan="4">
+                                <td colspan="5">
                                     <form action="/edit/plans/{{ row['id'] }}" method="POST" class="inline-edit-form">
                                         <input type="text" name="goal" value="{{ row['goal'] }}" required>
                                         <input type="number" name="target_amount" step="0.01" min="0.01" value="{{ row['target_amount'] }}" required>
@@ -977,7 +1035,7 @@
                                 </td>
                             </tr>
                             {% else %}
-                            <tr class="empty-row"><td colspan="4">No future plans added yet.</td></tr>
+                            <tr class="empty-row"><td colspan="5">No future plans added yet.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>

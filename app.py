@@ -174,7 +174,7 @@ def home():
         client = data_client()
         income = client.table("income").select("id,source,amount,date").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
         expenses = client.table("expenses").select("id,item,cost,date").eq("user_id", user()["id"]).order("date", desc=True).order("id", desc=True).execute().data
-        plans = client.table("plans").select("id,goal,target_amount,target_date").eq("user_id", user()["id"]).order("target_date").execute().data
+        plans = client.table("plans").select("id,goal,target_amount,target_date,is_completed").eq("user_id", user()["id"]).order("target_date").execute().data
     except RuntimeError as exc:
         flash(str(exc), "error")
         return redirect(url_for("login"))
@@ -205,6 +205,8 @@ def summarize_plans(plans, net_balance, limit=4):
         try:
             target = Decimal(str(plan["target_amount"]))
         except (InvalidOperation, TypeError, KeyError):
+            continue
+        if plan.get("is_completed", False):
             continue
         plans_total += target
         try:
@@ -275,6 +277,22 @@ def add_plan():
         return redirect(url_for("login"))
     except Exception:
         flash("Plan could not be saved. Check the amount and date.", "error")
+    return redirect(url_for("home"))
+
+
+@app.post("/toggle_plan/<int:plan_id>")
+@required
+def toggle_plan(plan_id):
+    completed = request.form.get("completed") == "true"
+    try:
+        data_client().table("plans").update({"is_completed": completed}).eq("id", plan_id).eq("user_id", user()["id"]).execute()
+        flash("Goal marked as accomplished!" if completed else "Goal moved back to in progress.", "success")
+    except RuntimeError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("login"))
+    except Exception:
+        app.logger.exception("Unable to update completion status for plan %s", plan_id)
+        flash("The goal status could not be updated. Please try again.", "error")
     return redirect(url_for("home"))
 
 

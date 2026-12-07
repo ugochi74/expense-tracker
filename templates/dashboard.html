@@ -718,6 +718,11 @@
                 <span class="nav-dot" style="margin-left:auto;"></span>
             </button>
 
+            <p class="nav-section-label" style="margin-top:1.25rem;">Finance Tools</p>
+            <a class="nav-item" href="/categories" style="text-decoration:none;">Expense Categories</a>
+            <a class="nav-item" href="/budgets" style="text-decoration:none;">Monthly Budgets</a>
+            <a class="nav-item" href="/reports" style="text-decoration:none;">Charts & Reports</a>
+
             <div class="sidebar-footer">
                 <div class="user-row">
                     <span>Signed in as</span>
@@ -735,12 +740,17 @@
                 <div class="brand-mark">₦</div>
                 <h1>Finance Tracker</h1>
             </div>
-            <select id="mobileNavSelect">
-                <option value="overview">Dashboard</option>
-                <option value="income">Record Income</option>
-                <option value="expenses">Record Expense</option>
-                <option value="plans">Future Plans</option>
-            </select>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="mobileNavSelect">
+                    <option value="overview">Dashboard</option>
+                    <option value="income">Record Income</option>
+                    <option value="expenses">Record Expense</option>
+                    <option value="plans">Future Plans</option>
+                </select>
+                <a href="/categories" style="color:var(--gold);font-size:.78rem;">Categories</a>
+                <a href="/budgets" style="color:var(--gold);font-size:.78rem;">Budgets</a>
+                <a href="/reports" style="color:var(--gold);font-size:.78rem;">Reports</a>
+            </div>
         </div>
 
         <!-- Main content -->
@@ -911,6 +921,15 @@
                             <input type="number" name="cost" step="0.01" min="0.01" placeholder="0.00" required>
                         </div>
                         <div class="form-group">
+                            <label>Category</label>
+                            <select name="category_id" style="width:100%;padding:0.65rem 0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font:inherit;">
+                                <option value="">Uncategorized</option>
+                                {% for category in categories %}
+                                <option value="{{ category['id'] }}">{{ category['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
                             <label>Date</label>
                             <input type="date" name="date" required>
                         </div>
@@ -925,6 +944,7 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Item</th>
+                                <th>Category</th>
                                 <th>Cost</th>
                                 <th></th>
                             </tr>
@@ -934,6 +954,7 @@
                             <tr id="row-expenses-{{ row['id'] }}">
                                 <td>{{ row['date'] }}</td>
                                 <td>{{ row['item'] }}</td>
+                                <td>{{ row.get('category_name', 'Uncategorized') }}</td>
                                 <td class="amt-expense">-₦{{ "{:,.2f}".format(row['cost']) }}</td>
                                 <td class="row-actions">
                                     <button type="button" class="btn-edit" onclick="toggleEdit('expenses', {{ row['id'] }})">Edit</button>
@@ -943,7 +964,7 @@
                                 </td>
                             </tr>
                             <tr id="edit-expenses-{{ row['id'] }}" class="edit-row" style="display:none;">
-                                <td colspan="4">
+                                <td colspan="5">
                                     <form action="/edit/expenses/{{ row['id'] }}" method="POST" class="inline-edit-form">
                                         <input type="text" name="item" value="{{ row['item'] }}" required>
                                         <input type="number" name="cost" step="0.01" min="0.01" value="{{ row['cost'] }}" required>

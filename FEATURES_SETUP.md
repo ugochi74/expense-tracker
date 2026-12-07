@@ -1,6 +1,6 @@
 # Finance Tracker Pro — Feature Setup
 
-These features are being developed on the `feature/pro-finance-suite` branch. They are not deployed to the live Render service yet.
+These features are being developed on the `finance-pro-clean` branch. They are not deployed to the live Render service yet.
 
 ## Included in this feature set
 
@@ -10,25 +10,27 @@ These features are being developed on the `feature/pro-finance-suite` branch. Th
 4. Date-range financial reports.
 5. PDF and Excel report downloads.
 
-## Required database migration
+## Database migration
 
-Before testing or deploying this branch, run the SQL in:
+The SQL migration is:
 
 `migrations/2026_12_finance_features.sql`
 
-Run it in the Supabase project's SQL Editor while signed into the correct project. It creates the category and budget tables, adds the category reference to expenses, and enables row-level security policies. Existing income, expense and plan records are preserved.
+It has already been run successfully in the Supabase SQL Editor for this project. Do not run it again unless we intentionally change the migration and provide a new, safe migration.
 
-Do not deploy the feature branch before the migration succeeds. The updated dashboard reads the categories table and expects the `category_id` column on expenses.
+The migration creates the category and budget tables, adds the category reference to expenses, and prepares tables for later recurring-transaction and profile-setting features. Existing income, expense and plan records are preserved.
 
 ## Python dependencies
 
-The requirements file now includes:
+The requirements file includes:
 - `openpyxl` for Excel exports.
 - `reportlab` for PDF exports.
 
-Render will install these on the next deploy from this branch.
+## Automated checks
 
-## Manual smoke test after migration and deployment
+GitHub Actions installs the requirements, checks Python syntax, runs the unit tests in `tests/`, and smoke-tests Flask startup.
+
+## Manual smoke test before production deployment
 
 1. Sign in and confirm existing income, expenses and plans still appear.
 2. Create two categories, then add an expense to each category.
@@ -38,4 +40,4 @@ Render will install these on the next deploy from this branch.
 6. Open Reports, change the date range, and confirm both charts update.
 7. Download both PDF and Excel reports and open the files.
 
-The live `main` branch is intentionally unchanged by this work.
+The live `main` branch and production Render service are intentionally unchanged. Deploy this branch only to a separate test service until the manual checks pass.

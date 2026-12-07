@@ -24,7 +24,12 @@ jobs:
           pip install -r requirements.txt
 
       - name: Check Python syntax
-        run: python -m compileall -q app.py
+        run: python -m compileall -q app.py tests
+
+      - name: Run unit tests
+        env:
+          SECRET_KEY: ci-test-secret
+        run: python -m unittest discover -s tests -v
 
       - name: Smoke-test Flask application startup
         env:
